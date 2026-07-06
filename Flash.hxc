@@ -1,0 +1,96 @@
+import funkin.play.event.ScriptedSongEvent;
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.tweens.FlxTween;
+import funkin.play.PlayState;
+
+class FlashEvent extends ScriptedSongEvent
+{
+    public function new()
+    {
+        super("flash");
+    }
+
+    override function handleEvent(data):Void
+    {
+        var duration:Float = data.getFloat("duration");
+        var colour:Int = data.getInt("colour");
+
+        var flash:FlxSprite = new FlxSprite();
+        flash.makeGraphic(FlxG.width, FlxG.height, 0xFFFFFFFF);
+        flash.scrollFactor.set();
+
+        switch (colour)
+        {
+            case 0:
+                flash.color = 0x000000;
+
+            case 1:
+                flash.color = 0xFFFFFF;
+
+            case 2:
+                flash.color = 0xFF0000;
+
+            case 3:
+                flash.color = 0x00FF00;
+
+            case 4:
+                flash.color = 0x0000FF;
+
+            case 5:
+                flash.color = 0xCEC070;
+
+            case 6:
+                flash.color = 0x00FFFF;
+
+            case 7:
+                flash.color = 0x8300FF;
+        }
+
+        flash.cameras = [PlayState.instance.camHUD];
+        PlayState.instance.add(flash);
+
+        FlxTween.tween(flash, {alpha: 0}, duration, {
+            onComplete: function(_)
+            {
+                flash.kill();
+                flash.destroy();
+            }
+        });
+    }
+
+    override function getTitle()
+    {
+        return "Flash";
+    }
+
+    override function getEventSchema()
+    {
+        return [
+            {
+                name: "duration",
+                title: "Duration",
+                type: "float",
+                defaultValue: 1.0,
+                min: 0.01,
+                step: 0.1
+            },
+            {
+                name: "colour",
+                title: "Colour",
+                type: "enum",
+                defaultValue: 1,
+                keys: [
+                    "Black" => 0,
+                    "White" => 1,
+                    "Red" => 2,
+                    "Green" => 3,
+                    "Blue" => 4,
+                    "Gold" => 5,
+                    "Cyan" => 6,
+                    "Purple" => 7
+                ]
+            }
+        ];
+    }
+}
